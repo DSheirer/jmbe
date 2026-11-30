@@ -7,7 +7,7 @@ subprojects {
     apply plugin: 'java'
 
     // CI passes -PjmbeVersion for nightly builds; releases use this value, which the tag must match.
-    version = findProperty('jmbeVersion') ?: '3.0.0'
+    version = findProperty('jmbeVersion') ?: '3.1.0'
 
     java {
         sourceCompatibility = JavaVersion.VERSION_17
