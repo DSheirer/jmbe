@@ -19,24 +19,49 @@
 
 package jmbe;
 
+import jmbe.codec.acelp.ACELPAudioCodec;
 import jmbe.codec.ambe.AMBEAudioCodec;
 import jmbe.codec.ambe.AMBEAudioCodecV3;
+import jmbe.codec.amr.AMRAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodecV3;
 import jmbe.codec.imbe.ProVoiceIMBEAudioCodec;
 import jmbe.codec.imbe.ProVoiceIMBEAudioCodecV3;
+import jmbe.iface.IAudioCodec;
 import jmbe.iface.IAudioCodecLibraryV3;
+import jmbe.iface.IAudioCodecV2;
 import jmbe.iface.IAudioCodecV3;
 
 /**
  * JMBE audio library version 3 providing IAudioCodecV3 implementations that can synthesize audio from frames that
  * the host application has already error corrected.
  *
+ * Version 3 adds the TETRA ACELP (ACELP) and AMR 4.75 kbps (AMR) codecs, which are only available from this class
+ * because they implement IAudioCodecV3.
+ *
  * Note: JMBEAudioLibrary and JMBEAudioLibraryV2 must not reference the version 3 classes so that the library still
  * loads in host applications built against an older api.
  */
 public class JMBEAudioLibraryV3 extends JMBEAudioLibraryV2 implements IAudioCodecLibraryV3
 {
+    @Override
+    public boolean supports(String codecName)
+    {
+        return isVersion3Codec(codecName) || (codecName != null && super.supports(codecName));
+    }
+
+    @Override
+    public IAudioCodec getAudioConverter(String codec)
+    {
+        return isVersion3Codec(codec) ? getAudioConverterV3(codec) : super.getAudioConverter(codec);
+    }
+
+    @Override
+    public IAudioCodecV2 getAudioConverterV2(String codec)
+    {
+        return isVersion3Codec(codec) ? getAudioConverterV3(codec) : super.getAudioConverterV2(codec);
+    }
+
     @Override
     public IAudioCodecV3 getAudioConverterV3(String codec)
     {
@@ -48,8 +73,20 @@ public class JMBEAudioLibraryV3 extends JMBEAudioLibraryV2 implements IAudioCode
                 return new AMBEAudioCodecV3();
             case ProVoiceIMBEAudioCodec.CODEC_NAME:
                 return new ProVoiceIMBEAudioCodecV3();
+            case ACELPAudioCodec.CODEC_NAME:
+                return new ACELPAudioCodec();
+            case AMRAudioCodec.CODEC_NAME:
+                return new AMRAudioCodec();
             default:
                 throw new IllegalArgumentException("Unsupported CODEC:" + (codec != null ? codec : "(null)"));
         }
+    }
+
+    /**
+     * Indicates if the codec is only available from the version 3 library.
+     */
+    private static boolean isVersion3Codec(String codec)
+    {
+        return ACELPAudioCodec.CODEC_NAME.equals(codec) || AMRAudioCodec.CODEC_NAME.equals(codec);
     }
 }
