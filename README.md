@@ -12,6 +12,11 @@ Audio conversion library for decoding MBE encoded audio frames.
   
 Decodes IMBE 144-bit and AMBE 72-bit encoded 20 millisecond audio frames to 8 kHz 16-bit mono PCM encoded audio.
 
+Version 3 also decodes TETRA speech: TETRA ACELP 30 millisecond frames (ETSI EN 300 395-2) and AMR 4.75 kbps 20
+millisecond frames as used on the TETRA speech traffic channel, including the TETRA channel decoding.  These decoders
+are bit exact transcriptions of the ETSI EN 300 395-2 and 3GPP TS 26.073 reference C code and pass the ETSI
+EN 300 395-4 speech decoder conformance sequences.
+
 **PATENT NOTICE**
 
 This source code is provided for educational purposes only.  It is a written
@@ -105,6 +110,37 @@ library repeating the error correction, load **jmbe.JMBEAudioLibraryV3** as an *
 		CorrectedProVoiceFrame proVoiceFrame = CorrectedProVoiceFrame.correct(byte[] proVoiceFrameData);
 		IAudioCodecV3 proVoiceCodec = library.getAudioConverterV3("PROVOICE");
 		float[] convertedAudio = proVoiceCodec.getAudio(proVoiceFrame);
+
+* To convert TETRA speech, load **jmbe.JMBEAudioLibraryV3** as an **IAudioCodecLibraryV3** and use the **ACELP** or
+**AMR** (4.75 kbps only) codec.  A TETRA speech traffic channel (TCH/S) time slot is 432 type-4 bits (the descrambled
+type-5 bits of blocks 1 and 2) packed MSB first into 54 bytes, and carries two ACELP frames or three AMR frames:
+
+		IAudioCodecV3 acelpCodec = library.getAudioConverterV3("ACELP");
+		float[] convertedAudio = acelpCodec.getAudio(byte[] slotData);         //54 bytes -> 480 samples
+
+		//Channel decode in the host application, for example to use the bad frame indicator or bit error count
+		for(CorrectedACELPFrame frame : CorrectedACELPFrame.correct(byte[] slotData))
+		{
+		    float[] frameAudio = acelpCodec.getAudio(frame);                   //240 samples per frame
+		}
+
+		//When block 1 of the slot is stolen for signalling (STCH), decode block 2 only (27 bytes)
+		CorrectedACELPFrame[] frames = CorrectedACELPFrame.correctStolen(byte[] block2Data);
+
+		IAudioCodecV3 amrCodec = library.getAudioConverterV3("AMR");
+		for(CorrectedAMRFrame frame : CorrectedAMRFrame.correct(byte[] slotData))
+		{
+		    float[] frameAudio = amrCodec.getAudio(frame);                     //160 samples per frame
+		}
+
+  The codecs also accept speech frames that were channel decoded by the host application: an 18-byte (137-bit) ACELP
+  frame or a 12-byte (95-bit, 3GPP TS 26.073 parameter order) AMR frame, either directly with getAudio(byte[]) or with
+  CorrectedACELPFrame.fromSpeechBits() and CorrectedAMRFrame.fromSpeechBits() to pass the bad frame indicator.  Call
+  reset() at the end of each call.
+
+* The TETRA codec tests include bit exact conformance tests with the ETSI EN 300 395-4 test sequences, which aren't
+distributed with JMBE.  Extract ORIGNL.ZIP and AMR.ZIP from en_30039504v010301p0.zip and set the **JMBE_TETRA_VECTORS**
+environment variable to the folder that contains the ORIGNL and AMR folders to run them.
 
 # Creating Legacy JMBE Library (Versions prior to 1.0.7)
 # Preparing to Compile the Library From Source Code
