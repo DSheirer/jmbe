@@ -35,7 +35,7 @@ public abstract class MBESynthesizerLegacy
     private static final float WHITE_NOISE_SCALAR = TWO_PI / 53125.0f;
 
     // Algorithm 121 - unvoiced scaling coefficient (yw) from synthesis window (ws) and pitch refinement window (wr)
-    private static final float UNVOICED_SCALING_COEFFICIENT = 146.17696f;
+    private static final float UNVOICED_SCALING_COEFFICIENT = 146.64327f;
 
 //    private WhiteNoiseGenerator mWhiteNoiseGenerator = new WhiteNoiseGenerator();
     private MBENoiseSequenceGeneratorLegacy mMBENoiseSequenceGenerator = new MBENoiseSequenceGeneratorLegacy();

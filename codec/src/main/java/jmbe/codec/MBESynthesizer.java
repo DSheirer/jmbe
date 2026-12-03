@@ -35,7 +35,7 @@ public abstract class MBESynthesizer
     private static final float MAXIMUM_AUDIO_AMPLITUDE = Short.MAX_VALUE * 0.95f;
     protected static final int N_SAMPLES_PER_FRAME = 160;
     // Algorithm 121 - unvoiced scaling coefficient (yw) from synthesis window (ws) and pitch refinement window (wr)
-    private static final float UNVOICED_SCALING_COEFFICIENT = 146.17696f;
+    private static final float UNVOICED_SCALING_COEFFICIENT = 146.64327f;
     private final FloatFFT_1D mFFT = new FloatFFT_1D(256);
     private final MBENoiseSequenceGenerator mUnvoicedNoiseSequenceGenerator = new MBENoiseSequenceGenerator();
     private final ComfortNoiseGenerator mComfortNoiseGenerator = new ComfortNoiseGenerator();
