@@ -155,8 +155,10 @@ public enum FundamentalFrequency implements IFundamentalFrequency
     W121(121, 0, 9, FrameType.ERASURE),
     W122(122, 0, 9, FrameType.ERASURE),
     W123(123, 0, 9, FrameType.ERASURE),
-    W124(124, Math.PI / 32.0, 15, FrameType.SILENCE),
-    W125(125, Math.PI / 32.0, 14, FrameType.SILENCE),
+    //Silence frames: TIA-102.BABA-1 (Fundamental Frequency Encoding and Decoding, equation 1) sets w0 = 2 * Pi / 32 and
+    //L = 14.  The values in this table are w0 / (2 * Pi), so the silence entry is 1 / 32.
+    W124(124, 1.0 / 32.0, 14, FrameType.SILENCE),
+    W125(125, 1.0 / 32.0, 14, FrameType.SILENCE),
     W126(126, 0, 9, FrameType.TONE),
     W127(127, 0, 9, FrameType.TONE);
 

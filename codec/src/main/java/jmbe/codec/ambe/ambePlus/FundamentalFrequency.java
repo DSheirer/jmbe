@@ -151,8 +151,8 @@ public enum FundamentalFrequency implements IFundamentalFrequency
     W121(0, 9, FrameType.ERASURE),
     W122(0, 9, FrameType.ERASURE),
     W123(0, 9, FrameType.ERASURE),
-    W124(Math.PI / 32.0, 14, FrameType.SILENCE),
-    W125(Math.PI / 32.0, 14, FrameType.SILENCE),
+    W124(1.0 / 32.0, 14, FrameType.SILENCE),
+    W125(1.0 / 32.0, 14, FrameType.SILENCE),
     W126(0, 9, FrameType.TONE),
     W127(0, 9, FrameType.TONE);
 
