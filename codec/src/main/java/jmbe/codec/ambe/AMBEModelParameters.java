@@ -44,6 +44,8 @@ public class AMBEModelParameters extends MBEModelParameters
     private static final float ONE_OVER_TWO_SQR_TWO = 1.0f / (2.0f * (float)Math.sqrt(2.0f));
     private static final float TWO_PI = 2.0f * (float)Math.PI;
     public static final float RHO = 0.642f; //Prediction residual - ICD uses .65
+    /** Number of harmonics of the initial previous frame: TIA-102.BABA-1, L(-1) = 15 upon initialization. */
+    private static final int INITIAL_L = 15;
     private float mGain;
     public int[] mB;
     /** The AMBE-3000R's bit error rate average (AMBEChipResponse.chipErrorRate). */
@@ -59,6 +61,8 @@ public class AMBEModelParameters extends MBEModelParameters
     public AMBEModelParameters()
     {
         super(FundamentalFrequency.W124);
+        //The silence entry has L = 14, the initial previous frame has L = 15
+        setL(INITIAL_L);
         setDefaults(FrameType.VOICE);
     }
 
