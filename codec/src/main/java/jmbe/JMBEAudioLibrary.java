@@ -9,6 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import jmbe.codec.ambe.AMBEAudioCodec;
 import jmbe.codec.ambe.AMBEAudioCodecV2;
+import jmbe.codec.ambe.DStarAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodecV2;
 import jmbe.codec.imbe.ProVoiceIMBEAudioCodec;
@@ -140,6 +141,7 @@ public class JMBEAudioLibrary implements IAudioCodecLibrary
         switch (codecName)
         {
             case AMBEAudioCodec.CODEC_NAME:
+            case DStarAudioCodec.CODEC_NAME:
             case IMBEAudioCodec.CODEC_NAME:
             case ProVoiceIMBEAudioCodec.CODEC_NAME:
                 return true;
@@ -158,6 +160,8 @@ public class JMBEAudioLibrary implements IAudioCodecLibrary
                 return new IMBEAudioCodecV2();
             case AMBEAudioCodec.CODEC_NAME:
                 return new AMBEAudioCodecV2();
+            case DStarAudioCodec.CODEC_NAME:
+                return new DStarAudioCodec();
             case ProVoiceIMBEAudioCodec.CODEC_NAME:
                 return new ProVoiceIMBEAudioCodec();
             default:

@@ -202,7 +202,7 @@ public final class AMBEChipResponse
      * errors detected), an erasure (b0 120..123) or silence (b0 124, 125) pitch value, or the chip's error-rate
      * average (chipErrorRate) past MUTE_ERROR_RATE. It does not apply the published C0 >= 2 and total >= 6 rule: frames with 3 + 3 errors are used.
      */
-    public static boolean isInvalidFrame(jmbe.codec.ambe.ambePlus2.FundamentalFrequency fundamental, int[] errors,
+    public static boolean isInvalidFrame(jmbe.codec.IFundamentalFrequency fundamental, int[] errors,
                                          float errorRate)
     {
         jmbe.codec.FrameType type = fundamental.getFrameType();
@@ -229,7 +229,7 @@ public final class AMBEChipResponse
      * and 126 frames, are invalid (0x0020, repeated). The radio's silence frame (NXDN, B9E881526173002A6B) is b1 16
      * with gain b2 1: noise ~45 dB below the speech before it.
      */
-    public static boolean isComfortNoiseFrame(jmbe.codec.ambe.ambePlus2.FundamentalFrequency fundamental, int[] b,
+    public static boolean isComfortNoiseFrame(jmbe.codec.IFundamentalFrequency fundamental, int[] b,
                                               int[] errors, float errorRate)
     {
         return fundamental.getFrameType() == jmbe.codec.FrameType.SILENCE && b != null && b.length > 1 &&

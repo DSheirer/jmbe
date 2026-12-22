@@ -22,6 +22,8 @@ package jmbe;
 import jmbe.codec.acelp.ACELPAudioCodec;
 import jmbe.codec.ambe.AMBEAudioCodec;
 import jmbe.codec.ambe.AMBEAudioCodecV3;
+import jmbe.codec.ambe.DStarAudioCodec;
+import jmbe.codec.ambe.DStarAudioCodecV3;
 import jmbe.codec.amr.AMRAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodecV3;
@@ -71,6 +73,8 @@ public class JMBEAudioLibraryV3 extends JMBEAudioLibraryV2 implements IAudioCode
                 return new IMBEAudioCodecV3();
             case AMBEAudioCodec.CODEC_NAME:
                 return new AMBEAudioCodecV3();
+            case DStarAudioCodec.CODEC_NAME:
+                return new DStarAudioCodecV3();
             case ProVoiceIMBEAudioCodec.CODEC_NAME:
                 return new ProVoiceIMBEAudioCodecV3();
             case ACELPAudioCodec.CODEC_NAME:

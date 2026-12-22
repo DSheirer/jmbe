@@ -35,10 +35,24 @@ public class AMBEAudioCodec implements IAudioCodec
     private final static Logger mLog = LoggerFactory.getLogger(AMBEAudioCodec.class);
 
     public static final String CODEC_NAME = "AMBE 3600 x 2450";
-    protected final AMBESynthesizer mSynthesizer = new AMBESynthesizer();
+    protected final AMBESynthesizer mSynthesizer;
 
     public AMBEAudioCodec()
     {
+        this(new AMBESynthesizer());
+    }
+
+    protected AMBEAudioCodec(AMBESynthesizer synthesizer)
+    {
+        mSynthesizer = synthesizer;
+    }
+
+    /**
+     * Creates an AMBE frame from the frame data
+     */
+    protected IAMBEFrame createFrame(byte[] frameData)
+    {
+        return new AMBEFrame(frameData);
     }
 
     /**
@@ -48,13 +62,13 @@ public class AMBEAudioCodec implements IAudioCodec
      */
     public float[] getAudio(byte[] frameData)
     {
-        return getAudio(new AMBEFrame(frameData));
+        return getAudio(createFrame(frameData));
     }
 
     /**
      * Converts the AMBE frame into PCM audio samples at 8kHz 16-bit rate
      */
-    public float[] getAudio(AMBEFrame ambeFrame)
+    public float[] getAudio(IAMBEFrame ambeFrame)
     {
         return mSynthesizer.getAudio(ambeFrame);
     }
@@ -69,7 +83,7 @@ public class AMBEAudioCodec implements IAudioCodec
     @Override
     public IAudioWithMetadata getAudioWithMetadata(byte[] frameData)
     {
-        return getAudioWithMetadata(new AMBEFrame(frameData));
+        return getAudioWithMetadata(createFrame(frameData));
     }
 
     /**
@@ -79,7 +93,7 @@ public class AMBEAudioCodec implements IAudioCodec
      * @param frame to convert
      * @return decoded audio and any associated metadata such as tones or dtmf/knox codes
      */
-    protected IAudioWithMetadata getAudioWithMetadata(AMBEFrame frame)
+    protected IAudioWithMetadata getAudioWithMetadata(IAMBEFrame frame)
     {
         AudioWithMetadata audioWithMetadata = AudioWithMetadata.create(getAudio(frame));
 

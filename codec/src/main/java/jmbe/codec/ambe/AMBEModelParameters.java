@@ -20,6 +20,7 @@
 package jmbe.codec.ambe;
 
 import jmbe.codec.FrameType;
+import jmbe.codec.IFundamentalFrequency;
 import jmbe.codec.MBEModelParameters;
 import jmbe.codec.ambe.ambePlus2.DifferentialGain;
 import jmbe.codec.ambe.ambePlus2.FundamentalFrequency;
@@ -58,12 +59,12 @@ public class AMBEModelParameters extends MBEModelParameters
      */
     public AMBEModelParameters()
     {
-        super(FundamentalFrequency.W124);
+        this(FundamentalFrequency.W124);
         setDefaults(FrameType.VOICE);
     }
 
-    /** Bare parameters for a pitch value, decoded by the caller (decodeMemory). */
-    private AMBEModelParameters(FundamentalFrequency fundamental)
+    /** Bare parameters for a pitch value, decoded by the caller (decodeMemory) or set to defaults (setDefaults). */
+    protected AMBEModelParameters(IFundamentalFrequency fundamental)
     {
         super(fundamental);
     }
@@ -71,7 +72,7 @@ public class AMBEModelParameters extends MBEModelParameters
     /**
      * Constructs model parameters for frame type VOICE or SILENCE
      */
-    public AMBEModelParameters(FundamentalFrequency fundamental, int[] b, int[] errors, AMBEModelParameters previous)
+    public AMBEModelParameters(IFundamentalFrequency fundamental, int[] b, int[] errors, AMBEModelParameters previous)
     {
         super(fundamental);
 
@@ -88,30 +89,30 @@ public class AMBEModelParameters extends MBEModelParameters
 
         if(AMBEChipResponse.isEnabled())
         {
-            if(AMBEChipResponse.isComfortNoiseFrame(fundamental, b, errors, mChipErrorRate))
+            if(isComfortNoiseFrame(fundamental, b, errors))
             {
                 //Decoded as usual (all unvoiced) against the memory, which it leaves unchanged for the next frame
                 mPredictionMemory = memory;
             }
-            else if(AMBEChipResponse.isInvalidFrame(fundamental, errors, mChipErrorRate))
+            else if(isInvalidFrame(fundamental, errors))
             {
-                setChipRepeat(previous, mChipErrorRate > AMBEChipResponse.MUTE_ERROR_RATE,
+                setChipRepeat(previous, mChipErrorRate > getMuteErrorRate(),
                     errors[0] >= 4 ? decodeMemory(fundamental, b, memory) : null);
                 return;
             }
         }
         //Alg 57 & 58 determine if this should be a frame repeat due to excessive errors or ERASURE frame type
-        else if(fundamental.getFrameType() == FrameType.ERASURE)
+        else if(fundamental.getFrameType() == FrameType.ERASURE && !isErasureRepeated())
         {
             setDefaults(FrameType.ERASURE);
             return;
         }
 
-        if(!AMBEChipResponse.isEnabled() && ((errors[0] >= 4) || (errors[0] >= 2 && getErrorCountTotal() >= 6)))
+        if(!AMBEChipResponse.isEnabled() && (fundamental.getFrameType() == FrameType.ERASURE || (errors[0] >= 4) || (errors[0] >= 2 && getErrorCountTotal() >= 6)))
         {
             //Alg 59-64
             setRepeatCount(previous.getRepeatCount() + 1);
-            setMBEFundamentalFrequency(previous.getAMBEFundamentalFrequency());
+            setMBEFundamentalFrequency(previous.getMBEFundamentalFrequency());
             mGain = previous.getGain();
             setVoicingDecisions(previous.getVoicingDecisions());
             setLog2SpectralAmplitudes(previous.getLog2SpectralAmplitudes());
@@ -142,6 +143,90 @@ public class AMBEModelParameters extends MBEModelParameters
                 }
             }
         }
+    }
+
+    /*
+     * Decoder behavior and table values that differ between AMBE+2 and D-STAR.  These methods are invoked during
+     * construction, so an overriding method must not use any instance state of the subclass.
+     */
+
+    /** True when the AMBE-3000R plays this frame as comfort noise */
+    protected boolean isComfortNoiseFrame(IFundamentalFrequency fundamental, int[] b, int[] errors)
+    {
+        return AMBEChipResponse.isComfortNoiseFrame(fundamental, b, errors, mChipErrorRate);
+    }
+
+    /** True when the AMBE-3000R rejects this frame and repeats the previous frame */
+    protected boolean isInvalidFrame(IFundamentalFrequency fundamental, int[] errors)
+    {
+        return AMBEChipResponse.isInvalidFrame(fundamental, errors, mChipErrorRate);
+    }
+
+    /** Chip error rate average (getChipErrorRate) past which the AMBE-3000R mutes */
+    protected float getMuteErrorRate()
+    {
+        return AMBEChipResponse.MUTE_ERROR_RATE;
+    }
+
+    /** With the chip response off: true to repeat the previous frame for an ERASURE, false to use default parameters */
+    protected boolean isErasureRepeated()
+    {
+        return false;
+    }
+
+    /** Published voicing decision for a 500 Hz band, 0 to 7 */
+    protected boolean isBandVoiced(int b1, int band)
+    {
+        return VoicingDecision.fromValue(b1).isVoiced(band);
+    }
+
+    /** Gain for this frame (Alg 26) */
+    protected float decodeGain(int b2, float previousGain)
+    {
+        return DifferentialGain.fromValue(b2).getGain() + (0.5f * previousGain);
+    }
+
+    /** PRBA coefficients G2, G3 and G4 */
+    protected float[] getPRBA24(int b3)
+    {
+        PRBA24 prba24 = PRBA24.fromValue(b3);
+        return new float[]{prba24.getG2(), prba24.getG3(), prba24.getG4()};
+    }
+
+    /** PRBA coefficients G5, G6, G7 and G8 */
+    protected float[] getPRBA58(int b4)
+    {
+        PRBA58 prba58 = PRBA58.fromValue(b4);
+        return new float[]{prba58.getG5(), prba58.getG6(), prba58.getG7(), prba58.getG8()};
+    }
+
+    /**
+     * Higher order coefficients
+     * @param block 1 to 4
+     * @param value of b5, b6, b7 or b8 for that block
+     */
+    protected float[] getHigherOrderCoefficients(int block, int value)
+    {
+        return switch(block)
+        {
+            case 1 -> HOCB5.fromValue(value).getCoefficients();
+            case 2 -> HOCB6.fromValue(value).getCoefficients();
+            case 3 -> HOCB7.fromValue(value).getCoefficients();
+            case 4 -> HOCB8.fromValue(value).getCoefficients();
+            default -> throw new IllegalArgumentException("Block must be in range 1-4.  Unsupported value: " + block);
+        };
+    }
+
+    /** Log magnitude prediction residual block lengths for blocks 1 to 4 (index 0 is unused) */
+    protected int[] getBlockLengths()
+    {
+        return LMPRBlockLength.fromValue(getL()).getBlockLengths();
+    }
+
+    /** Weight of the previous frame's log spectral amplitudes in the prediction of this frame */
+    protected float getPredictionCoefficient()
+    {
+        return RHO;
     }
 
     /**
@@ -204,7 +289,7 @@ public class AMBEModelParameters extends MBEModelParameters
     private void setChipRepeat(AMBEModelParameters previous, boolean errorRateMute, AMBEModelParameters memorySource)
     {
         setRepeatCount(errorRateMute ? Math.max(previous.getRepeatCount() + 1, 4) : previous.getRepeatCount() + 1);
-        setMBEFundamentalFrequency(previous.getAMBEFundamentalFrequency());
+        setMBEFundamentalFrequency(previous.getMBEFundamentalFrequency());
         setVoicingDecisions(previous.getVoicingDecisions().clone());
         mTrackedPitchHz = previous.getTrackedPitchHz();
         setLocalEnergy(previous.getLocalEnergy());
@@ -261,8 +346,7 @@ public class AMBEModelParameters extends MBEModelParameters
      * Decodes a frame's quantizer values as if valid, for the prediction memory only (see setChipRepeat), or null when
      * its pitch value is not a voice or silence one.
      */
-    private static AMBEModelParameters decodeMemory(FundamentalFrequency fundamental, int[] b,
-                                                    AMBEModelParameters previous)
+    protected AMBEModelParameters decodeMemory(IFundamentalFrequency fundamental, int[] b, AMBEModelParameters previous)
     {
         if(b == null || (fundamental.getFrameType() != FrameType.VOICE && fundamental.getFrameType() != FrameType.SILENCE))
         {
@@ -299,7 +383,7 @@ public class AMBEModelParameters extends MBEModelParameters
      * Sets default parameters for the frame type
      * @param frameType to set
      */
-    private void setDefaults(FrameType frameType)
+    protected final void setDefaults(FrameType frameType)
     {
         setFrameType(frameType);
 
@@ -358,8 +442,6 @@ public class AMBEModelParameters extends MBEModelParameters
      */
     private void setVoicingDecisions(int b1)
     {
-        VoicingDecision voicingDecision = VoicingDecision.fromValue(b1);
-
         boolean[] voicingDecisions = new boolean[getL() + 1];
         boolean halfBand = AMBEChipResponse.isEnabled();
 
@@ -367,7 +449,7 @@ public class AMBEModelParameters extends MBEModelParameters
         {
             double band = l * getFundamentalFrequency() * 16 / TWO_PI; //harmonic frequency / 500 Hz
             int voiceIndex = Math.min((int)band, 7);
-            boolean voiced = voicingDecision.isVoiced(voiceIndex);
+            boolean voiced = isBandVoiced(b1, voiceIndex);
 
             if(halfBand && !voiced)
             {
@@ -375,7 +457,7 @@ public class AMBEModelParameters extends MBEModelParameters
 
                 if(upperIndex <= 7)
                 {
-                    voiced = voicingDecision.isVoiced(upperIndex);
+                    voiced = isBandVoiced(b1, upperIndex);
                 }
             }
 
@@ -398,8 +480,7 @@ public class AMBEModelParameters extends MBEModelParameters
      */
     private void setGain(int b2, AMBEModelParameters previousFrame)
     {
-        //Alg 26
-        mGain = DifferentialGain.fromValue(b2).getGain() + (0.5f * previousFrame.getGain());
+        mGain = decodeGain(b2, previousFrame.getGain());
     }
 
     /**
@@ -412,10 +493,10 @@ public class AMBEModelParameters extends MBEModelParameters
 
         try
         {
-            PRBA24 prba24 = PRBA24.fromValue(b3);
-            G[2] = prba24.getG2();
-            G[3] = prba24.getG3();
-            G[4] = prba24.getG4();
+            float[] prba24 = getPRBA24(b3);
+            G[2] = prba24[0];
+            G[3] = prba24[1];
+            G[4] = prba24[2];
         }
         catch(Exception e)
         {
@@ -424,11 +505,11 @@ public class AMBEModelParameters extends MBEModelParameters
 
         try
         {
-            PRBA58 prba58 = PRBA58.fromValue(b4);
-            G[5] = prba58.getG5();
-            G[6] = prba58.getG6();
-            G[7] = prba58.getG7();
-            G[8] = prba58.getG8();
+            float[] prba58 = getPRBA58(b4);
+            G[5] = prba58[0];
+            G[6] = prba58[1];
+            G[7] = prba58[2];
+            G[8] = prba58[3];
         }
         catch(Exception e)
         {
@@ -462,7 +543,7 @@ public class AMBEModelParameters extends MBEModelParameters
         C[3][2] = ONE_OVER_TWO_SQR_TWO * (R[5] - R[6]);
         C[4][2] = ONE_OVER_TWO_SQR_TWO * (R[7] - R[8]);
 
-        int[] J = LMPRBlockLength.fromValue(getL()).getBlockLengths();
+        int[] J = getBlockLengths();
 
         float[] coefficients = null;
 
@@ -474,16 +555,16 @@ public class AMBEModelParameters extends MBEModelParameters
                 switch(i)
                 {
                     case 1:
-                        coefficients = HOCB5.fromValue(b5).getCoefficients();
+                        coefficients = getHigherOrderCoefficients(1, b5);
                         break;
                     case 2:
-                        coefficients = HOCB6.fromValue(b6).getCoefficients();
+                        coefficients = getHigherOrderCoefficients(2, b6);
                         break;
                     case 3:
-                        coefficients = HOCB7.fromValue(b7).getCoefficients();
+                        coefficients = getHigherOrderCoefficients(3, b7);
                         break;
                     case 4:
-                        coefficients = HOCB8.fromValue(b8).getCoefficients();
+                        coefficients = getHigherOrderCoefficients(4, b8);
                         break;
                 }
 
@@ -586,7 +667,7 @@ public class AMBEModelParameters extends MBEModelParameters
         int lPlus1;
         float aklPlus1Previous;
 
-        float rho = RHO;
+        float rho = getPredictionCoefficient();
 
         float unvoicedCoefficient = 0.2046f / (float)Math.sqrt(getFundamentalFrequency());
 

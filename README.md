@@ -12,6 +12,9 @@ Audio conversion library for decoding MBE encoded audio frames.
   
 Decodes IMBE 144-bit and AMBE 72-bit encoded 20 millisecond audio frames to 8 kHz 16-bit mono PCM encoded audio.
 
+D-STAR voice is supported with the CODEC name `AMBE 3600 x 2400`.  Frame data is the 9 voice bytes of a DV frame, least
+significant bit first, as used by D-STAR gateways.
+
 Version 3 also decodes TETRA speech: TETRA ACELP 30 millisecond frames (ETSI EN 300 395-2) and AMR 4.75 kbps 20
 millisecond frames as used on the TETRA speech traffic channel, including the TETRA channel decoding.  These decoders
 are bit exact transcriptions of the ETSI EN 300 395-2 and 3GPP TS 26.073 reference C code and pass the ETSI
