@@ -92,7 +92,7 @@ public enum FundamentalFrequency implements IFundamentalFrequency
     W58(58, 0.020605, 22, FrameType.VOICE),
     W59(59, 0.020294, 22, FrameType.VOICE),
     W60(60, 0.019983, 23, FrameType.VOICE),
-    W61(61, 0.019685, 23, FrameType.VOICE),
+    W61(61, 0.019684, 23, FrameType.VOICE),
     W62(62, 0.019386, 23, FrameType.VOICE),
     W63(63, 0.019094, 24, FrameType.VOICE),
     W64(64, 0.018805, 24, FrameType.VOICE),
