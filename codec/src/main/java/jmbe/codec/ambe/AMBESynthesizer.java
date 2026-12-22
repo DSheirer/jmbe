@@ -145,10 +145,20 @@ public class AMBESynthesizer extends MBESynthesizer
         return mPreviousFrame;
     }
 
+    /**
+     * Creates the default parameters that are used at reset and after frame muting.
+     *
+     * Note: this is invoked during construction, so an overriding method must not use subclass instance state.
+     */
+    protected AMBEModelParameters createDefaultParameters()
+    {
+        return new AMBEModelParameters();
+    }
+
     public void reset()
     {
         super.reset();
-        mPreviousFrame = new AMBEModelParameters();
+        mPreviousFrame = createDefaultParameters();
     }
 
     /**
@@ -169,7 +179,7 @@ public class AMBESynthesizer extends MBESynthesizer
      * @param frame of audio
      * @return decoded audio samples
      */
-    public float[] getAudio(AMBEFrame frame)
+    public float[] getAudio(IAMBEFrame frame)
     {
         float[] audio = null;
 
@@ -190,7 +200,7 @@ public class AMBESynthesizer extends MBESynthesizer
                 else
                 {
                     //Frame muting procedure
-                    mPreviousFrame = new AMBEModelParameters();
+                    mPreviousFrame = createDefaultParameters();
                     audio = getWhiteNoise();
                 }
             }
@@ -222,7 +232,7 @@ public class AMBESynthesizer extends MBESynthesizer
             else
             {
                 //Frame muting procedure
-                mPreviousFrame = new AMBEModelParameters();
+                mPreviousFrame = createDefaultParameters();
                 audio = getWhiteNoise();
             }
         }

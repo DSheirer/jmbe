@@ -33,7 +33,7 @@ import java.util.Arrays;
 /**
  * AMBE 3600 (2450 bits data and 1150 bps FEC) frame decoder
  */
-public class AMBEFrame
+public class AMBEFrame implements IAMBEFrame
 {
     private final static Logger mLog = LoggerFactory.getLogger(AMBEFrame.class);
 
@@ -210,6 +210,7 @@ public class AMBEFrame
     /**
      * Frame type for this frame
      */
+    @Override
     public FrameType getFrameType()
     {
         return mFrameType;
@@ -234,6 +235,7 @@ public class AMBEFrame
     /**
      * Indicates if this is a tone frame
      */
+    @Override
     public boolean isToneFrame()
     {
         return getFrameType() == FrameType.TONE;
@@ -246,6 +248,7 @@ public class AMBEFrame
      * @return voice model parameters
      * @throws IllegalStateException on accessing this method for a TONE frame
      */
+    @Override
     public AMBEModelParameters getVoiceParameters(AMBEModelParameters previous)
     {
         if(getFrameType() != FrameType.TONE)
@@ -264,6 +267,7 @@ public class AMBEFrame
      * @return tone parameters
      * @throws IllegalStateException if this is not a TONE frame type
      */
+    @Override
     public ToneParameters getToneParameters()
     {
         if(getFrameType() == FrameType.TONE)

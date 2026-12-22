@@ -27,6 +27,15 @@ import jmbe.iface.IAudioCodecV2;
  */
 public class AMBEAudioCodecV2 extends AMBEAudioCodec implements IAudioCodecV2
 {
+    public AMBEAudioCodecV2()
+    {
+    }
+
+    protected AMBEAudioCodecV2(AMBESynthesizer synthesizer)
+    {
+        super(synthesizer);
+    }
+
     @Override
     public void setFeature(String feature, Object value) throws IllegalArgumentException
     {
