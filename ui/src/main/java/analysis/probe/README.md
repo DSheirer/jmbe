@@ -693,10 +693,10 @@ fixed, the published tables explained the chip, so the fit and the override mech
   each, so they are not in JMBE's layout. The NXDN reference pipeline sends `VoiceFrame` bytes, which are
   in JMBE's layout, and that is what `AmbeFrameEncoder` produces (round-trip verified on 20,000 random
   index sets). The pitch/explained-energy check in step 2 catches a mismatch immediately.
-- **JMBE synthesis is not repeatable.** `MBESynthesizer.reset()` randomizes the initial phases. Separately,
+- **JMBE synthesis is not repeatable.** `MBESynthesizer.reset()` randomized the initial phases (removed in #77). Separately,
   `MBEModelParameters.getUnvoicedBandCount()` counts the unused index 0, so fully voiced frames still get
   random phase jitter on the upper harmonics. That looks like an off-by-one; Luv should count l = 1..L.
-  Together these move per-harmonic amplitudes by up to ~1 dB between runs. `setRandomSeed` was added so
+  Together these moved per-harmonic amplitudes by up to ~1 dB between runs. `setRandomSeed` was added so
   the analysis is deterministic. The off-by-one itself is unchanged.
 - **rho.** `AMBEModelParameters.RHO` was 0.69 at the start, while `AmbeDecodeRegress` assumes 0.65. The chip's
   measured value, 0.642, is now the codec's RHO.
