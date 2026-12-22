@@ -29,6 +29,7 @@ import jmbe.codec.imbe.IMBEAudioCodec;
 import jmbe.codec.imbe.IMBEAudioCodecV3;
 import jmbe.codec.imbe.ProVoiceIMBEAudioCodec;
 import jmbe.codec.imbe.ProVoiceIMBEAudioCodecV3;
+import jmbe.codec.tetrapol.TetrapolAudioCodec;
 import jmbe.iface.IAudioCodec;
 import jmbe.iface.IAudioCodecLibraryV3;
 import jmbe.iface.IAudioCodecV2;
@@ -38,8 +39,8 @@ import jmbe.iface.IAudioCodecV3;
  * JMBE audio library version 3 providing IAudioCodecV3 implementations that can synthesize audio from frames that
  * the host application has already error corrected.
  *
- * Version 3 adds the TETRA ACELP (ACELP) and AMR 4.75 kbps (AMR) codecs, which are only available from this class
- * because they implement IAudioCodecV3.
+ * Version 3 adds the TETRA ACELP (ACELP), AMR 4.75 kbps (AMR) and experimental TETRAPOL RP-CELP
+ * (TETRAPOL) codecs. These codecs are only available from this class.
  *
  * Note: JMBEAudioLibrary and JMBEAudioLibraryV2 must not reference the version 3 classes so that the library still
  * loads in host applications built against an older api.
@@ -81,6 +82,8 @@ public class JMBEAudioLibraryV3 extends JMBEAudioLibraryV2 implements IAudioCode
                 return new ACELPAudioCodec();
             case AMRAudioCodec.CODEC_NAME:
                 return new AMRAudioCodec();
+            case TetrapolAudioCodec.CODEC_NAME:
+                return new TetrapolAudioCodec();
             default:
                 throw new IllegalArgumentException("Unsupported CODEC:" + (codec != null ? codec : "(null)"));
         }
@@ -91,6 +94,7 @@ public class JMBEAudioLibraryV3 extends JMBEAudioLibraryV2 implements IAudioCode
      */
     private static boolean isVersion3Codec(String codec)
     {
-        return ACELPAudioCodec.CODEC_NAME.equals(codec) || AMRAudioCodec.CODEC_NAME.equals(codec);
+        return ACELPAudioCodec.CODEC_NAME.equals(codec) || AMRAudioCodec.CODEC_NAME.equals(codec) ||
+            TetrapolAudioCodec.CODEC_NAME.equals(codec);
     }
 }
