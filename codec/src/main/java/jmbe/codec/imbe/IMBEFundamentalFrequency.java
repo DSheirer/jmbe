@@ -247,7 +247,9 @@ public enum IMBEFundamentalFrequency implements IFundamentalFrequency
     W205(205),
     W206(206),
     W207(207),
-    DEFAULT(134),  //L = 30 & w0 = 0.2985 * Pi
+    //Initial values from TIA-102.BABA Annex A (Variable Initialization): w0(-1) = 0.02985 * Pi and L(-1) = 30.  This
+    //frequency falls between the quantizer levels for b0 = 94 and 95, so it is specified directly.
+    DEFAULT(0.02985 * Math.PI, 30),
     INVALID(-1);
 
     private int mIndex;
@@ -262,6 +264,18 @@ public enum IMBEFundamentalFrequency implements IFundamentalFrequency
         mIndex = index;
         mFrequency = (float)(4.0 * Math.PI / ((double)index + 39.5));
         mL = (int)Math.floor(0.9254 * Math.floor((Math.PI / mFrequency) + 0.25));
+    }
+
+    /**
+     * Constructs an entry that is not a quantizer level, from an explicit frequency and harmonic count.
+     * @param frequency in radians per sample
+     * @param l number of harmonics
+     */
+    IMBEFundamentalFrequency(double frequency, int l)
+    {
+        mIndex = -1;
+        mFrequency = (float)frequency;
+        mL = l;
     }
 
     static
