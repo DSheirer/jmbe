@@ -24,8 +24,8 @@ import jmbe.frame.ICorrectedFrame;
 /**
  * Audio codec that can also synthesize audio from frames that the host application has already error corrected using
  * CorrectedIMBEFrame (IMBE codec), CorrectedAMBEFrame (AMBE codec), CorrectedDStarFrame (AMBE 3600 x 2400 codec),
- * CorrectedProVoiceFrame (PROVOICE codec), CorrectedACELPFrame (ACELP codec) or CorrectedAMRFrame (AMR codec), so that the codec doesn't repeat the error
- * detection and correction.
+ * CorrectedProVoiceFrame (PROVOICE codec), CorrectedACELPFrame (ACELP codec), CorrectedAMRFrame (AMR codec)
+ * or CorrectedTetrapolFrame (TETRAPOL codec), so that the codec doesn't repeat the error detection and correction.
  */
 public interface IAudioCodecV3 extends IAudioCodecV2
 {

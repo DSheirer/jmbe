@@ -20,6 +20,9 @@ millisecond frames as used on the TETRA speech traffic channel, including the TE
 are bit exact transcriptions of the ETSI EN 300 395-2 and 3GPP TS 26.073 reference C code and pass the ETSI
 EN 300 395-4 speech decoder conformance sequences.
 
+The V3 library also provides an experimental [TETRAPOL RP-CELP decoder](docs/TETRAPOL.md). It uses estimated
+LAR quantizers and accepts clear, channel decoded 120-bit speech segments.
+
 **PATENT NOTICE**
 
 This source code is provided for educational purposes only.  It is a written
@@ -144,6 +147,12 @@ type-5 bits of blocks 1 and 2) packed MSB first into 54 bytes, and carries two A
 * The TETRA codec tests include bit exact conformance tests with the ETSI EN 300 395-4 test sequences, which aren't
 distributed with JMBE.  Extract ORIGNL.ZIP and AMR.ZIP from en_30039504v010301p0.zip and set the **JMBE_TETRA_VECTORS**
 environment variable to the folder that contains the ORIGNL and AMR folders to run them.
+
+* For TETRAPOL, pass one 15-byte speech segment in transmission order, MSB first. Each frame yields 160 samples at
+8 kHz. Reset the codec between calls. See [TETRAPOL](docs/TETRAPOL.md) for the frame format, limitations and WAV tool.
+
+        IAudioCodecV3 tetrapol = library.getAudioConverterV3("TETRAPOL");
+        float[] audio = tetrapol.getAudio(speechSegment);
 
 # Creating Legacy JMBE Library (Versions prior to 1.0.7)
 # Preparing to Compile the Library From Source Code
