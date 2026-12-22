@@ -82,8 +82,8 @@ public abstract class MBESynthesizer
     }
 
     /**
-     * Seeds the random phase generator so that synthesis is repeatable (analysis and test use). Call before
-     * reset() to make the initial phases repeatable too.
+     * Seeds the generator of the random phase added to the upper voiced harmonics (Alg #140) so that synthesis is
+     * repeatable (analysis and test use).
      */
     public void setRandomSeed(long seed)
     {
@@ -91,19 +91,16 @@ public abstract class MBESynthesizer
     }
 
     /**
-     * Resets the synthesizer at the end of a call to reset the AGC control.
+     * Resets the AGC control and the voiced harmonic phases at the end of a call.
      */
     public void reset()
     {
         mAGC.reset();
 
-        //Randomize the previous phasors in each of the frequency bands so that the synthesized audio doesn't have
-        //the periodic amplitude spikes where each band phasor is marching in unison at multiples of the fundamental
-        //frequency
-        for(int l = 0; l < 57; l++)
-        {
-            mPreviousPhaseV[l] = mRandomPl.nextDouble() * TWO_PI - Math.PI;
-        }
+        //Start each harmonic at zero phase so that the harmonics are phase aligned.  Alg #139 carries any initial phase
+        //offset forward for the duration of the call, so randomizing these values makes the voice sound thin.
+        Arrays.fill(mPreviousPhaseO, 0.0);
+        Arrays.fill(mPreviousPhaseV, 0.0);
     }
 
     /**

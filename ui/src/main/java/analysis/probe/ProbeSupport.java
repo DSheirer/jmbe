@@ -58,7 +58,7 @@ public final class ProbeSupport
 
     /**
      * Synthesizes the frames with JMBE, AGC off, returning samples in 16-bit units (as the chip outputs). The phase
-     * generator is seeded, so the same frames always give the same audio; otherwise JMBE's random initial and
+     * generator is seeded, so the same frames always give the same audio; otherwise JMBE's random
      * upper-harmonic phases move each harmonic's measured amplitude by up to ~1 dB from run to run, which turns
      * any fit that re-synthesizes into a noisy objective.
      */
